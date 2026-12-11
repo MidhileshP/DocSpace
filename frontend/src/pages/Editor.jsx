@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { documentApi } from '../services/api';
+import { auth } from '../config/firebase';
 import { BlockNoteView } from "@blocknote/mantine";
 import { 
   useCreateBlockNote,
@@ -53,17 +54,25 @@ export const generateUserColor = (userId) => {
 };
 
 // AI Configuration
+// Requests go to the backend (/api/ai), which adds the Groq key on the server.
 const createAIModel = () => {
   try {
-    // Use direct Groq API call
-    const apiKey = import.meta.env.VITE_GROQ_API_KEY;
-    if (!apiKey || apiKey === "your_groq_api_key_here") {
-      console.warn("No Groq API key found. AI features will be disabled.");
-      return null;
-    }
-    
+    const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
+
+    // Attach the signed-in user's Firebase token so the backend can verify them.
+    const authedFetch = async (url, init = {}) => {
+      const token = await auth.currentUser?.getIdToken();
+      const headers = new Headers(init.headers);
+      if (token) {
+        headers.set('Authorization', `Bearer ${token}`);
+      }
+      return fetch(url, { ...init, headers });
+    };
+
     return createGroq({
-      apiKey: apiKey,
+      baseURL: `${apiUrl}/ai`,
+      apiKey: 'managed-by-backend',
+      fetch: authedFetch,
     })("llama3-70b-8192");
   } catch (error) {
     console.error("Failed to create AI model:", error);

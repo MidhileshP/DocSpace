@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import documentRoutes from './routes/documentRoutes.js';
+import aiRoutes from './routes/aiRoutes.js';
 import swaggerUi from 'swagger-ui-express';
 import YAML from 'yamljs';
 import path from 'path';
@@ -32,6 +33,7 @@ app.use(limiter);
 
 // Routes
 app.use('/api/docs', documentRoutes);
+app.use('/api/ai', aiRoutes);
 
 // Swagger UI
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
