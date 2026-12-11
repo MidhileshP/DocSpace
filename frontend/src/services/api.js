@@ -1,6 +1,6 @@
 import { auth } from '../config/firebase';
 
-const API_BASE_URL = 'http://localhost:5000/api'; // Ensure this is your correct backend URL
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
 
 const getAuthToken = async () => {
   const user = auth.currentUser;

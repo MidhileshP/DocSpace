@@ -37,7 +37,6 @@ import {
   DefaultThreadStoreAuth,
   YjsThreadStore,
 } from "@blocknote/core/comments";
-import { getEnv } from "./getEnv.js";
 
 
 
@@ -57,7 +56,7 @@ export const generateUserColor = (userId) => {
 const createAIModel = () => {
   try {
     // Use direct Groq API call
-    const apiKey = getEnv("GROQ_API_KEY");
+    const apiKey = import.meta.env.VITE_GROQ_API_KEY;
     if (!apiKey || apiKey === "your_groq_api_key_here") {
       console.warn("No Groq API key found. AI features will be disabled.");
       return null;
